@@ -1,6 +1,6 @@
 {
   "name": "dsh-seedance-creative-director",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": false,
   "description": "Seedance 创意导演 for DeepSeek Harness — 看图共创中文 Seedance 视频提示词，并用本机 LibTV / 即梦控制器读取实时选项、预检、确认后提交。",
   "keywords": [
@@ -13,6 +13,7 @@
     "prompt",
     "video"
   ],
+  "author": "xiaoliangliang",
   "type": "module",
   "main": "./lib/index.mjs",
   "exports": {
@@ -41,16 +42,22 @@
       "patch": "./cordis.patch.yml"
     }
   },
+  "homepage": "https://github.com/X1039538408/dsh-seedance-creative-director#readme",
+  "bugs": {
+    "url": "https://github.com/X1039538408/dsh-seedance-creative-director/issues"
+  },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
   },
   "scripts": {
+    "check": "node --check lib/index.mjs && node --check lib/controllers.mjs && node --check lib/methodology.mjs && node --check scripts/selftest.mjs",
     "test": "node ./scripts/selftest.mjs",
     "test:live": "node ./scripts/selftest.mjs --live"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/X1039538408/yuanchuan-plugins.git"
+    "url": "git+https://github.com/X1039538408/dsh-seedance-creative-director.git"
   }
 }

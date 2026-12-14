@@ -1,127 +1,85 @@
 # Seedance 创意导演 · DSH 插件
 
-把 [yuanchuan-plugins](https://github.com/X1039538408/yuanchuan-plugins) 里的 **Seedance 创意导演**（Codex 插件 `plugins/seedance-creative-director@0.1.25`）改造成 DeepSeek Harness 插件。
+**当前正式版本：1.0.0** · 独立源码仓库：[X1039538408/dsh-seedance-creative-director](https://github.com/X1039538408/dsh-seedance-creative-director) · [正式 Release](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.0)
 
-看图共创中文 Seedance／即梦视频提示词：主动补全动作、表演、运镜、光影和情节衔接，遇到会改变故事方向的矛盾先沟通；提示词定稿后用本机 LibTV／即梦控制器读取实时选项、预检，用户确认后才提交生成。
+根据参考图片、简略脚本或已有提示词，共创中文 Seedance／即梦视频提示词：补全动作、表演、运镜、光影和情节衔接，先梳理会影响故事方向的矛盾；定稿后可从本机 LibTV／即梦读取实时选项、预检，用户明确确认后才提交视频生成。
 
-## 这个插件提供什么
+本包是原 Seedance 创意导演（MCode／Codex 插件）面向 DeepSeek Harness 的原生移植，不是 MCode 仓库 `seedance-creative-director-mcode` 的 DSH 安装包。原创意方法、上游署名与 MIT 许可见[来源与许可](#来源与许可)。
 
-| DSH 资源 | 说明 |
-| --- | --- |
-| 技能 `seedance-director` | 上游 `SKILL.md` 的完整 18 步工作流 + 30 个方法论文档索引，可被 `skill` 工具加载 |
-| 工具 `seedance_reference` | 按模块 ID 加载方法论文档（动作、镜头、约束、适配器、流程…），只读 |
-| 工具 `seedance_video_config` | `prepare` / `refresh` / `validate` / `submit` / `resume` / `status` / `help`，驱动本机 PowerShell 控制器 |
+## 支持的 DSH 版本
 
-不依赖任何 DSH 内部包：插件只 import `node:` 内置模块，因此可以被 profile 直接加载，不会因为解析不到 `@deepseek-ai/*` 而在启动时失败。
+- DSH：`^0.3.0-rc.2`，当前已在 DSH `0.3.0-rc.2` 上验证。
+- Node.js：`>=22`，插件不依赖运行时 npm 包，也不导入 DSH 私有包。
+- 平台：Windows + PowerShell 7（`pwsh`）；控制器通过本机 LibTV／即梦 CLI 工作。
 
 ## 安装
 
-### 通过 DSH 插件管理器安装（推荐，重启后仍有效）
+### 推荐：从 DSH「发现」页安装
 
-先打包：
+1. 在 DSH 的插件设置中启用「自定义插件索引」，添加唯一正式市场地址：
+
+   https://raw.githubusercontent.com/X1039538408/dsh-plugins/main/market.json
+
+2. 刷新「发现」，搜索 **Seedance 创意导演** 或包名 `dsh-seedance-creative-director`，核对作者与图标。
+3. 选择正式版本 `1.0.0` 并安装，保持该 bundle 启用。新安装由市场固定到完整 Git 提交；订阅本身不会安装插件或静默更新。
+
+### 备用：从 Release 安装
+
+到 [v1.0.0 正式发布页](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.0) 下载 `dsh-seedance-creative-director-1.0.0.tgz`，在 DSH 插件管理器中安装。发布页同时提供完整源码 ZIP、TGZ 独立 SHA-256 与 `SHA256SUMS.txt`。TGZ 是备用方式，不保证沿用 Git 市场的直接更新机制。
+
+### 从旧本地开发版迁移
+
+此前工作区的 `0.2.0` 是本地 TGZ 开发包，没有作为正式稳定版公开，也不是 Git 市场安装来源。若要把已有本地安装迁移到正式版，请先备份 profile，在可接受重载或重启的维护窗口通过插件管理器迁移；不要将它描述为可以直接点“更新”，也不要在发布验收中卸载日常 profile 的副本。
+
+### 本地开发验证
 
 ```powershell
-pwsh -File scripts/install-local.ps1
+npm ci --ignore-scripts
+npm run check
+npm test
+npm run test:live
+pwsh -NoProfile -Command "Invoke-Pester -Script ./tools/tests -EnableExit"
 ```
 
-脚本会在插件根目录生成 `dsh-seedance-creative-director-0.2.0.tgz`。然后在 **DSH「设置 → 插件」**中安装这个 `.tgz` 并保持 bundle 启用。插件管理器会把包名同时写入 profile 的 `dependencies` 和 `dsh.profile.bundles`，并创建受管 generation；卸载也在插件管理器中完成。
+`npm test` 覆盖技能注册、30 个方法论文档索引、两个工具的参数/渲染及控制器参数映射、包清单与发布身份；`npm run test:live` 额外执行两个控制器的只读 `-Action help`，不会读取账号或提交任务。`tools/tests` 是 LibTV 与即梦状态机的 Pester 测试。
 
-### 为什么不要直接写 `file://` 到 `cordis.patch.yml`
-
-早期开发版曾用 `insert` + `file:///.../lib/index.mjs` 热加载。它不是受管包：Desktop 重启时可能判定为“未安装”，配置管理器导入时还可能把 `insert` 块展开成找不到目标的普通条目，最终表现为技能消失。现在统一使用上面的 `.tgz` + 插件管理器方式。
-
-### 分发安装
-
-其他机器拿到 `.tgz` 后同样通过插件管理器安装即可，不需要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。本包带 `cordis.patch.yml`，插件管理器会自动插入 `seedance-creative-director` 条目。
+如果只想构建本地 TGZ，可执行 `pwsh -File scripts/install-local.ps1`。构建产物不入 Git 历史，正式发布由标签触发的 `.github/workflows/release.yml` 完成。
 
 ## 用法
 
-1. 在对话里描述需求并附图，例如：
+1. 在 DSH 对话里描述需求并附参考图，例如：
+
    > 根据这张人物图，写一段像素仙侠视频提示词：少年在山门前拔剑，紧张但克制。动作和环境细节你补，全程固定镜头，不要背景音乐。
-2. 技能会先判断是否有会改变故事方向的缺口，有就先问；没有就直接产出 **LibTV 版 + 即梦网页版** 双段可复制提示词。
-3. 提示词定稿后说"生成视频"，插件会：
-   - `seedance_video_config(action: "prepare", provider: "libtv")` 批量读取账号、项目、模型、参数 schema、最近成功配置；
-   - 用 `ask_user_question` 卡片成组让你选平台、账号、项目/会话、模型、模式、比例、分辨率、时长；
-   - `validate` 预检并给出摘要；
-   - 你明确确认后才 `submit`（必须带 `confirmed: true`，工具层同样会拦）；
-   - 中断说"继续"只 `resume` 原任务身份，不会重新提交。
 
-## 与上游的对应关系
+2. `seedance-director` 技能按需通过 `seedance_reference` 加载方法论模块。没有会改变故事方向的关键缺口时直接产出可复制的 **LibTV 版 + 即梦网页版**；有矛盾先沟通。
+3. 定稿并准备生成时，`seedance_video_config(action: "prepare", provider: "libtv" | "dreamina")` 批量读取实时账号、项目/会话、模型、参数与最近配置；在宿主问题卡片确认选择，`validate` 预检，用户明确确认后才用 `submit`（必须 `confirmed: true`）提交。
+4. 中断或恢复时说“继续”会先查原任务并用 `resume` 续接，不重新提交。`submit` 是唯一可能产生费用的动作，发布验证不会调用它。
 
-| 上游（Codex 插件） | 本插件（DSH） |
+## 插件资源
+
+| DSH 资源 | 作用 |
 | --- | --- |
-| `plugin.json` / `.codex-plugin/plugin.json` | `package.json` + `dsh.bundle` + `cordis.patch.yml` |
-| `skills/seedance-director/SKILL.md` | 技能 `seedance-director`（DSH 技能目录原生注册） |
-| `references/**`（30 个模块，相对链接） | 同一批文件 + `seedance_reference` 工具按 ID 加载 |
-| `server/server.mjs`（MCP stdio，5 个工具） | `lib/controllers.mjs` 直接调用，5 个 action 合并为 1 个工具 |
-| `mcp.json` | 不再需要：DSH 自带工具注册表 |
-| `server/widget.html`（MCP App 右侧面板） | 原生 `ask_user_question` 卡片 + 富文本工具结果 |
-| `tools/*.ps1` 控制器 | 原样保留，由 `seedance_video_config` 调用 |
-| `skills/seedance-director/agents/openai.yaml` | 删除（仅 Codex 用） |
-| `tools/validate_package.py` | 换成 `scripts/selftest.mjs`（DSH 包结构） |
+| 技能 `seedance-director` | 主编导工作流：看图分析、澄清、修改继承、宫格判断与双版本交付 |
+| 工具 `seedance_reference` | 按模块 ID 读取内置方法论文档，只读 |
+| 工具 `seedance_video_config` | `prepare` / `refresh` / `validate` / `submit` / `resume` / `status` / `help`，桥接本机 LibTV／即梦 PowerShell 控制器 |
 
-### 为什么没有做右侧面板
+插件只 import `node:` 内置模块，使用 `package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`。Host 入口 `lib/index.mjs` 注册一个技能和两个工具；没有 Client 入口，交互使用 DSH 原生工具、问题卡片与会话能力。
 
-上游 `widget.html` 是 MCP App 的一次性配置面板。DSH 里它的职责由两件原生能力接走，而不是把 HTML 搬过来：
+## 平台前置条件
 
-- **选项来源不变**：仍然由控制器 `prepare-video-config` 一次批量返回；
-- **选择界面换成提问卡片**：`ask_user_question` 支持多题一卡、选项组、自定义输入，正好对应"一屏选完"的体验，且天然进入会话记录、可回看、可续答。
-
-要真正的右侧固定面板，需要把新 tab 注册进 `sidebar.right.pane.tab` 的 tab-kind 表（该表的 key 由右侧栏控制器分发），并额外提供 Host→Client 通道；这属于新的 UI 集成，不是本次"插件移植"的必要条件，故未包含。
-
-### 上游文本的必要改写
-
-方法论文档整体保留，只有三类内容必须改，因为它们在 DSH 里不再成立：
-
-1. **`@LibTV` MCP 生图 → 宿主生图工具**：上游用 LibTV MCP 的 `Lib Image 2.5 Pro` 生成宫格图；DSH 没有这个 MCP 通道，改走宿主 `image_generate`。`libtv-image-generation.md`、`libtv-account-profiles.md` 顶部加了 DSH 说明，标明其中 MCP 段落只是背景。
-2. **`prepare_video_config` 等工具名 → `seedance_video_config` 的 action**：DSH 工具列表更紧凑，5 个同质工具合并为 1 个带 `action` 的工具。
-3. **右侧面板 → 提问卡片**：流程不变（读→选→预检→确认→提交→恢复），只换交互载体。
-
-## 前置条件
-
-- **PowerShell 7**（`pwsh`）。Windows PowerShell 5.1 会按 ANSI 代码页解码控制器的 UTF-8 输出，导致中文 JSON 损坏。插件按 `pwsh → pwsh.exe → powershell` 顺序尝试，并在错误里说明实际使用的解释器问题。
-- **平台 CLI 与账号**（只用哪条通道就配哪条）：
-  - LibTV：`libtv` CLI + `%USERPROFILE%\.libtv-accounts\<profile>` 下的账号配置（每条命令用 `LIBTV_CONFIG_DIR` 指定 profile）；
-  - 即梦画布：`dreamina-canvas.exe`；即梦对话：`dreamina.exe`；账号路由在 `%USERPROFILE%\bin\dreamina-accounts.ps1`。画布登录与对话登录互相独立。
-- Node.js ≥ 22（DSH 自带的就行）。
-
-未登录时 `prepare` 会如实返回 `status: "needs_profile"` 及每个账号的 `loggedIn` / `error`，不会伪造可选项。
-
-## 验证
-
-```powershell
-npm test          # 60 项离线检查：技能合成、模块索引、两个工具、参数映射、包结构
-npm run test:live # 额外跑一次两个控制器的 -Action help
-```
-
-`--live` 会真的启动 `pwsh` 并调用控制器（只读，不读账号、不提交任务）。
-
-本次交付时的实测结果：
-
-- `npm test` → **60/60 通过**；`npm run test:live` → **62/62 通过**；
-- 装进本机 `web` profile 后，DSH 热重载生效，`skill seedance-director`、`seedance_reference(module: "dialogue")`、`seedance_video_config(action: "help", provider: "dreamina")` 均在运行中的会话里成功执行；
-- 本机 `prepare` 实测：LibTV 3 个 profile 全部返回 `401 未登录`，即梦画布 3 个账号 `loggedIn: false` —— 控制器如实上报，没有编造选项。
-
-## 目录
-
-```
-lib/index.mjs          插件入口：注册技能 + 两个工具
-lib/controllers.mjs    PowerShell 控制器桥（进程、参数映射、JSON 解析）
-lib/methodology.mjs    SKILL.md 合成 + 模块索引解析 + 路径围栏
-skills/seedance-director/   技能原文与 30 个参考文献
-tools/*.ps1            LibTV / 即梦状态机控制器（上游原样）
-scripts/selftest.mjs   离线自检
-scripts/install-local.ps1   本地安装/卸载
-evals/scenarios.md     行为评估场景（已按 DSH 改写生图与面板相关用例）
-```
+- **PowerShell 7**：Windows PowerShell 5.1 对 UTF-8 中文输出的解码不可靠；控制器优先 `pwsh`。
+- **LibTV**：本机 `libtv` CLI 与用户自己的 `%USERPROFILE%\.libtv-accounts\<profile>` 配置，只通过 `LIBTV_CONFIG_DIR` 选择 profile。
+- **即梦**：本机 `dreamina-canvas.exe`（画布）或 `dreamina.exe`（对话），账号路由在 `%USERPROFILE%\bin\dreamina-accounts.ps1`；画布与对话登录互相独立。
+- 只有需要的通道才需配置账号。插件不内置生图或生视频 API、不携带凭据；未登录或缺少 CLI 时，控制器返回真实的 `needs_profile`／错误。宫格图使用宿主生图工具，生视频使用本机 CLI；能力取决于运行时 schema，不硬编码模型、比例、分辨率或时长。
 
 ## 已知边界
 
-- 插件**不**内置任何生图或生视频 API；宫格图靠宿主生图工具，视频靠本机 CLI。没有工具时如实说明并给出可复制提示词。
-- 控制器返回的真实能力取决于本机安装的 CLI 版本；模型、比例、分辨率、时长等都按运行时 schema 读取，插件不硬编码。
-- 视频生成会消耗平台额度；`submit` 是唯一会产生费用的动作，且要求 `confirmed: true`。
-- 本插件不改写上游创意规则本身：只改掉在 DSH 里不再成立的宿主接口描述。
+- 本移植只改掉在 DSH 不再成立的宿主接口：原来 MCP 生图改由宿主生图工具承担，五个视频配置 MCP 工具合并为 `seedance_video_config`，原右侧面板换成 `ask_user_question` 卡片；上游创意规则与用户已确认的决定继续保留。
+- 上游参考数据中的用户文档不作为源码分发，仓库仅包含整理后的工作流和知识。
+- 本插件的正式源码索引固定到发布提交；历史正式版本保留。更新方式、完整发布规范与验收要求见 [`RELEASING.md`](./RELEASING.md)，每次正式改动见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ## 来源与许可
 
-上游 `plugins/seedance-creative-director` 版权归其作者，MIT 许可（见 [LICENSE](LICENSE)）；来源说明见 [SOURCES.md](SOURCES.md)、指纹见 [source-provenance.json](source-provenance.json)。本移植同样以 MIT 发布。
+原 Seedance 创意导演来自 [yuanchuan-plugins](https://github.com/X1039538408/yuanchuan-plugins) 的上游实现；更上游参考 [xiaoliangliang/seedance-2.5-prompt-skill](https://github.com/xiaoliangliang/seedance-2.5-prompt-skill)（固定提交 `ec6995b6dcff9a850fd8b546699d929a5bfd1fc1`）。原创意与文档版权归 `xiaoliangliang`，遵循根目录 [`LICENSE`](./LICENSE) 的 MIT 许可；DSH 适配源码与本独立仓库由 `X1039538408` 维护。资料来源和改编边界见 [`SOURCES.md`](./SOURCES.md) 与 [`source-provenance.json`](./source-provenance.json)。
+
+**统一市场订阅地址：** https://raw.githubusercontent.com/X1039538408/dsh-plugins/main/market.json

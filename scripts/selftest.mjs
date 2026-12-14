@@ -261,6 +261,14 @@ check('manifest declares no client half', manifest.dsh?.client === undefined)
 const controllerScripts = ['libtv_video_flow.ps1', 'dreamina_video_flow.ps1']
   .map((file) => join(PLUGIN_ROOT, 'tools', file))
 check('both controllers ship', controllerScripts.every((file) => existsSync(file) && statSync(file).size > 1000))
+check('manifest uses a stable SemVer version', /^\d+\.\d+\.\d+$/.test(manifest.version ?? ''), manifest.version)
+check('manifest declares the verified DSH compatibility range',
+  manifest.engines?.dsh === '^0.3.0-rc.2', manifest.engines?.dsh)
+check('manifest declares Node >=22', manifest.engines?.node === '>=22', manifest.engines?.node)
+check('manifest points to the independent DSH repository',
+  manifest.repository?.url === 'git+https://github.com/X1039538408/dsh-seedance-creative-director.git',
+  manifest.repository?.url)
+check('manifest includes its market icon source', existsSync(join(PLUGIN_ROOT, 'assets', 'icon.svg')))
 
 // ---------------------------------------------------------------------------
 if (LIVE) {

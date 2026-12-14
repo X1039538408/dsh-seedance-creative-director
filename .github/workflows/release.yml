@@ -1,0 +1,108 @@
+name: Release DSH plugin
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify, build and publish
+    runs-on: windows-latest
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify stable tag matches package version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath package.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($manifest.version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Release tags require a stable SemVer package version, got: $($manifest.version)"
+          }
+          if ($env:GITHUB_REF_NAME -ne "v$($manifest.version)") {
+            throw "Tag $env:GITHUB_REF_NAME does not match v$($manifest.version)"
+          }
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Offline self-test
+        run: npm test
+
+      - name: Live controller help checks
+        run: npm run test:live
+
+      - name: PowerShell controller tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Pester -ErrorAction Stop
+          Invoke-Pester ./tools/tests -EnableExit
+
+      - name: Build release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath package.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $version = $manifest.version
+          $packageName = $manifest.name
+          $dist = Join-Path $PWD 'dist'
+          New-Item -ItemType Directory -Path $dist -Force | Out-Null
+
+          $packed = ((& npm pack --silent --pack-destination $dist) | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -ne 0) { throw "npm pack failed with exit code $LASTEXITCODE" }
+          $tgzName = "$packageName-$version.tgz"
+          if ($packed -ne $tgzName) { throw "Unexpected package filename: $packed" }
+
+          $zipName = "$packageName-$version.zip"
+          $zipPath = Join-Path $dist $zipName
+          & git archive --format=zip "--prefix=$packageName-$version/" -o $zipPath HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed with exit code $LASTEXITCODE" }
+
+          $tgzPath = Join-Path $dist $tgzName
+          $tgzHash = (Get-FileHash -LiteralPath $tgzPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          [System.IO.File]::WriteAllText("$tgzPath.sha256", "$tgzHash  $tgzName`n", $utf8NoBom)
+          [System.IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), "$tgzHash  $tgzName`n$zipHash  $zipName`n", $utf8NoBom)
+          Get-ChildItem -LiteralPath $dist -File | Select-Object Name, Length
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-seedance-creative-director-release
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath package.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $tag = $env:GITHUB_REF_NAME
+          $notes = Join-Path $PWD ".github/release-notes/$tag.md"
+          if (-not (Test-Path -LiteralPath $notes -PathType Leaf)) {
+            throw "Missing release notes for $tag at $notes"
+          }
+          $assets = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'dist') -File | ForEach-Object { $_.FullName })
+          & gh release create $tag $assets --verify-tag --title "Seedance 创意导演 $tag" --notes-file $notes
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
