@@ -1,0 +1,8 @@
+# dsh bundle patch: inserts this plugin into a profile's layer stack.
+#
+# The loader resolves `name` from the profile's node_modules, so this file is what
+# makes the package a bundle: adding the package to `dsh.profile.bundles` in the
+# profile's package.json is enough, no hand-written entry required.
+- insert:
+    - id: seedance-creative-director
+      name: dsh-seedance-creative-director
