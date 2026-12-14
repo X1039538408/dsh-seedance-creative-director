@@ -101,5 +101,5 @@ jobs:
             throw "Missing release notes for $tag at $notes"
           }
           $assets = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'dist') -File | ForEach-Object { $_.FullName })
-          & gh release create $tag $assets --verify-tag --title "Seedance 创意导演 $tag" --notes-file $notes
+          & gh release create $tag $assets --verify-tag --title "映格 · 分镜导演 $tag" --notes-file $notes
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }

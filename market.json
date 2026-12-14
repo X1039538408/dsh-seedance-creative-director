@@ -1,19 +1,19 @@
 {
   "format": 1,
   "title": {
-    "zh": "Seedance 创意导演 · 独立插件索引",
-    "en": "Seedance Creative Director · Plugin Index"
+    "zh": "映格 · 分镜导演 · 独立插件索引",
+    "en": "Yingge · Storyboard director · Plugin index"
   },
   "plugins": [
     {
       "name": "dsh-seedance-creative-director",
       "title": {
-        "zh": "Seedance 创意导演",
-        "en": "Seedance Creative Director"
+        "zh": "映格 · 分镜导演",
+        "en": "Yingge · Storyboard director"
       },
       "description": {
-        "zh": "从参考图与脚本共创中文 Seedance／即梦视频提示词；读取本机 LibTV／即梦实时选项，经确认后提交并续跑视频生成。",
-        "en": "Co-create Chinese Seedance prompts from references and scripts; inspect live LibTV or Dreamina options, then submit or resume video jobs after confirmation."
+        "zh": "把参考图和脚本写成分镜与中文视频提示词，梳理动作、运镜和转场。确认后可提交视频生成并跟进进度。",
+        "en": "Turn images and scripts into shot sequences and Chinese video prompts. Review camera moves and transitions, then confirm generation and track progress."
       },
       "author": "xiaoliangliang",
       "homepage": "https://github.com/X1039538408/dsh-seedance-creative-director",
@@ -29,11 +29,26 @@
           "dreamina",
           "libtv",
           "prompt",
-          "video"
+          "video",
+          "映格",
+          "分镜",
+          "yingge"
         ]
       },
-      "icon": "https://raw.githubusercontent.com/X1039538408/dsh-seedance-creative-director/981c1ab5786d65ebf6c614358b9dde343b2ab4b4/assets/icon.svg",
+      "icon": "https://raw.githubusercontent.com/X1039538408/dsh-seedance-creative-director/368a94685575210769c40f65587dad25f26457d8/assets/icon.svg",
       "versions": [
+        {
+          "version": "1.0.2",
+          "publishTimestamp": 1797278358,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/X1039538408/dsh-seedance-creative-director.git",
+            "commit": "368a94685575210769c40f65587dad25f26457d8"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.2"
+          }
+        },
         {
           "version": "1.0.1",
           "publishTimestamp": 1797248727,
