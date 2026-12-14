@@ -1,6 +1,6 @@
 {
   "name": "dsh-seedance-creative-director",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Seedance 创意导演 for DeepSeek Harness — 看图共创中文 Seedance 视频提示词，并用本机 LibTV / 即梦控制器读取实时选项、预检、确认后提交。",
   "keywords": [
@@ -53,7 +53,8 @@
   "scripts": {
     "check": "node --check lib/index.mjs && node --check lib/controllers.mjs && node --check lib/methodology.mjs && node --check scripts/selftest.mjs",
     "test": "node ./scripts/selftest.mjs",
-    "test:live": "node ./scripts/selftest.mjs --live"
+    "test:live": "node ./scripts/selftest.mjs --live",
+    "test:ps": "pwsh -NoLogo -NoProfile -File ./scripts/test-pester.ps1"
   },
   "license": "MIT",
   "repository": {

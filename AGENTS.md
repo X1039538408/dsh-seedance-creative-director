@@ -22,7 +22,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm run test:live
-pwsh -NoProfile -Command "Invoke-Pester -Script ./tools/tests -EnableExit"
+npm run test:ps
 ```
 
 `test:live` 只调用控制器的 `-Action help`，不提交付费任务。不要运行真实 `submit` 来验证发布。

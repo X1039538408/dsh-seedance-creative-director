@@ -51,10 +51,7 @@ jobs:
 
       - name: PowerShell controller tests
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Import-Module Pester -ErrorAction Stop
-          Invoke-Pester ./tools/tests -EnableExit
+        run: ./scripts/test-pester.ps1
 
       - name: Build release assets
         shell: pwsh

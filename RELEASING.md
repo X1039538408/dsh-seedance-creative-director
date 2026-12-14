@@ -18,7 +18,7 @@
 2. 按实际变化更新版本号、兼容声明、README、CHANGELOG 与 Release 说明。发布包内容白名单由 `package.json` 的 `files` 控制；源码 ZIP 由该标签的 `git archive` 生成。
 3. 检查全部跟踪与待提交文件、依赖与打包产物：不得有 API Key、Cookie、Token、私钥、`.env`、用户凭据、profile、聊天记录、敏感日志、绝对本机路径、无关备份、`node_modules`、缓存和临时文件。`.tgz`、`.zip`、`dist/` 等构建产物不得提交。若真实凭据曾进入历史，停止公开并报告，不擅自重写历史。
 4. 尊重原作者署名：`LICENSE`、`SOURCES.md`、`source-provenance.json` 与上游出处保留；原作者为 `xiaoliangliang`，DSH 适配及本仓库维护账号为 `X1039538408`，不改写原归属。
-5. 运行 `npm ci --ignore-scripts`、`npm run check`、`npm test`、`npm run test:live` 和 `pwsh -NoProfile -Command "Invoke-Pester -Script ./tools/tests -EnableExit"`。这些命令只做离线检查、控制器帮助与小参数测试，不读取真实账号、不提交任务；发现失败先修复再发版。
+5. 运行 `npm ci --ignore-scripts`、`npm run check`、`npm test`、`npm run test:live` 和 `npm run test:ps`。控制器测试使用 Pester 5 语法，`test:ps` 会把固定版本 `5.7.1` 下载到系统临时目录并仅在当前进程加载，不依赖本机旧 Pester 3。这些命令只做离线检查、控制器帮助与小参数测试，不读取真实账号、不提交任务；发现失败先修复再发版。
 6. 检查 `git diff --check`、`git diff --stat` 和完整 diff；确认仅包含本次发布内容后，只暂存相关文件，提交并推送正式分支 `main`，得到稳定的完整 40 位提交 `A`。
 
 ## 3. GitHub 正式 Release
