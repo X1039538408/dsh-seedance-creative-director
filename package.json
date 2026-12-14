@@ -1,8 +1,8 @@
 {
   "name": "dsh-seedance-creative-director",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": false,
-  "description": "Seedance 创意导演 for DeepSeek Harness — 看图共创中文 Seedance 视频提示词，并用本机 LibTV / 即梦控制器读取实时选项、预检、确认后提交。",
+  "description": "把参考图和脚本写成分镜与中文视频提示词，梳理动作、运镜和转场。确认后可提交视频生成并跟进进度。",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -20,7 +20,9 @@
     ".": {
       "default": "./lib/index.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./icon": "./assets/icon.svg",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib/*.mjs",
@@ -35,7 +37,8 @@
     "SOURCES.md",
     "source-provenance.json",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "locale/*.json"
   ],
   "dsh": {
     "bundle": {

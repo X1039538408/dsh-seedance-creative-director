@@ -1,4 +1,4 @@
-# Seedance 创意导演发布规范
+# 映格 · 分镜导演发布规范
 
 本规范适用于 `dsh-seedance-creative-director`。正式来源仓库为 [X1039538408/dsh-seedance-creative-director](https://github.com/X1039538408/dsh-seedance-creative-director)，安装来源固定到完整 Git 提交；插件自己的索引为仓库根目录的 [`market.json`](./market.json)，对外统一使用聚合市场。
 
@@ -7,7 +7,7 @@
 - 包名：`dsh-seedance-creative-director`；仓库和包目录保持稳定，包位于仓库根目录，不使用 `source.path`。
 - 唯一聚合市场仓库：`X1039538408/dsh-plugins`，分支 `main`，格式 DSH Market Format 1。
 - 唯一正式订阅地址：<https://raw.githubusercontent.com/X1039538408/dsh-plugins/main/market.json>。固定提交的 Raw 地址只用于内部核验实际内容，不作为用户订阅地址。
-- 正式版本使用稳定 SemVer（首个正式版为 `1.0.0`），标签为 `vX.Y.Z`；不发布 `-beta`、`-rc`、`-dev` 等插件版本。DSH 宿主兼容声明中的 `rc` 后缀按官方要求保留。
+- 正式版本使用稳定 SemVer（首个正式版为 `1.0.1`），标签为 `vX.Y.Z`；不发布 `-beta`、`-rc`、`-dev` 等插件版本。DSH 宿主兼容声明中的 `rc` 后缀按官方要求保留。
 - 修复或小优化递增 PATCH；向后兼容的新功能递增 MINOR；破坏性变化递增 MAJOR。已公开的版本、标签、历史条目和对应提交不可改写；问题通过更高版本修复。
 - 当前只在 DSH `0.3.0-rc.2` 上实测，因此 `engines.node` 为 `>=22`，`engines.dsh` 为 `^0.3.0-rc.2`。不得为了安装绕过限制、设置豁免或删除声明；扩大范围前必须用真实宿主验证并记录依据。
 - 不发布到 npm。包无运行时 npm 依赖，Git 源码提交必须包含可直接加载的 `lib/`、`skills/`、`tools/` 和 `cordis.patch.yml`；不要依赖被忽略的本地构建产物。

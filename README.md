@@ -1,6 +1,6 @@
-# Seedance 创意导演 · DSH 插件
+# 映格 · 分镜导演 · DSH 插件
 
-**当前正式版本：1.0.1** · 独立源码仓库：[X1039538408/dsh-seedance-creative-director](https://github.com/X1039538408/dsh-seedance-creative-director) · [正式 Release](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.1)
+**当前正式版本：1.0.2** · 独立源码仓库：[X1039538408/dsh-seedance-creative-director](https://github.com/X1039538408/dsh-seedance-creative-director) · [正式 Release](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.2)
 
 根据参考图片、简略脚本或已有提示词，共创中文 Seedance／即梦视频提示词：补全动作、表演、运镜、光影和情节衔接，先梳理会影响故事方向的矛盾；定稿后可从本机 LibTV／即梦读取实时选项、预检，用户明确确认后才提交视频生成。
 
@@ -20,12 +20,12 @@
 
    https://raw.githubusercontent.com/X1039538408/dsh-plugins/main/market.json
 
-2. 刷新「发现」，搜索 **Seedance 创意导演** 或包名 `dsh-seedance-creative-director`，核对作者与图标。
-3. 选择正式版本 `1.0.1` 并安装，保持该 bundle 启用。新安装由市场固定到完整 Git 提交；订阅本身不会安装插件或静默更新。
+2. 刷新「发现」，搜索 **映格 · 分镜导演** 或包名 `dsh-seedance-creative-director`，核对作者与图标。
+3. 选择正式版本 `1.0.2` 并安装，保持该 bundle 启用。新安装由市场固定到完整 Git 提交；订阅本身不会安装插件或静默更新。
 
 ### 备用：从 Release 安装
 
-到 [v1.0.1 正式发布页](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.1) 下载 `dsh-seedance-creative-director-1.0.1.tgz`，在 DSH 插件管理器中安装。发布页同时提供完整源码 ZIP、TGZ 独立 SHA-256 与 `SHA256SUMS.txt`。TGZ 是备用方式，不保证沿用 Git 市场的直接更新机制。
+到 [v1.0.2 正式发布页](https://github.com/X1039538408/dsh-seedance-creative-director/releases/tag/v1.0.2) 下载 `dsh-seedance-creative-director-1.0.2.tgz`，在 DSH 插件管理器中安装。发布页同时提供完整源码 ZIP、TGZ 独立 SHA-256 与 `SHA256SUMS.txt`。TGZ 是备用方式，不保证沿用 Git 市场的直接更新机制。
 
 ### 从旧本地开发版迁移
 
